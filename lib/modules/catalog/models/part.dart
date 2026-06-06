@@ -21,7 +21,7 @@ class Part {
       nama: json['nama'] ?? '',
       harga: (json['harga'] as num?)?.toInt() ?? 0,
       stok: (json['stok'] as num?)?.toInt() ?? 0,
-      gambar: json['gambar'] ?? json['gambarUrl'],
+      gambar: json['gambar'],
       deskripsi: json['deskripsi'] ?? '',
     );
   }
