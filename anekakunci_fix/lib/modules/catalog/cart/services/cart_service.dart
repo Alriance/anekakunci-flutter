@@ -22,12 +22,26 @@ class CartService {
     }
   }
 
+  void increaseQty(CartItem item) {
+    item.qty++;
+  }
+
+  void decreaseQty(CartItem item) {
+    if (item.qty > 1) {
+      item.qty--;
+    }
+  }
+
   void removeItem(CartItem item) {
     _items.remove(item);
   }
 
   int get totalHarga {
     return _items.fold(0, (total, item) => total + item.totalPrice);
+  }
+
+  int get totalItem {
+    return _items.fold(0, (total, item) => total + item.qty);
   }
 
   void clear() {

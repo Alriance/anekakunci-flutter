@@ -33,10 +33,7 @@ class _CatalogPageState extends State<CatalogPage> {
     });
   }
 
-  // 🔥 FIX IMAGE URL
-  String getImageUrl(String image) {
-    final platform = Theme.of(context).platform;
-
+  String getImageUrl(String image, TargetPlatform platform) {
     if (platform == TargetPlatform.android) {
       return "http://10.188.146.211:8080/public/parts/$image";
     } else {
@@ -46,7 +43,23 @@ class _CatalogPageState extends State<CatalogPage> {
 
   @override
   Widget build(BuildContext context) {
-    final isWeb = MediaQuery.of(context).size.width > 600;
+    final screenWidth = MediaQuery.of(context).size.width;
+    final platform = Theme.of(context).platform;
+
+    // ======================
+    // RESPONSIVE BREAKPOINT
+    // ======================
+    int crossAxisCount;
+
+    if (screenWidth < 400) {
+      crossAxisCount = 1; // HP kecil
+    } else if (screenWidth < 600) {
+      crossAxisCount = 2; // HP besar
+    } else if (screenWidth < 1000) {
+      crossAxisCount = 2; // tablet
+    } else {
+      crossAxisCount = 4; // web / desktop
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -76,16 +89,17 @@ class _CatalogPageState extends State<CatalogPage> {
             final items = snapshot.data!;
 
             return GridView.builder(
-              physics:
-                  const AlwaysScrollableScrollPhysics(), // 🔥 penting biar refresh jalan
+              physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(10),
               itemCount: items.length,
+
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: isWeb ? 4 : 2,
+                crossAxisCount: crossAxisCount,
                 crossAxisSpacing: 10,
                 mainAxisSpacing: 10,
-                childAspectRatio: isWeb ? 0.8 : 0.65,
+                childAspectRatio: screenWidth < 400 ? 0.95 : 0.75,
               ),
+
               itemBuilder: (context, index) {
                 final part = items[index];
 
@@ -95,14 +109,15 @@ class _CatalogPageState extends State<CatalogPage> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   clipBehavior: Clip.antiAlias,
+
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // 🖼 IMAGE
+                      // ================= IMAGE =================
                       Expanded(
                         flex: 3,
                         child: Image.network(
-                          getImageUrl(part.gambar ?? ''),
+                          getImageUrl(part.gambar ?? '', platform),
                           fit: BoxFit.cover,
                           errorBuilder: (context, error, stackTrace) {
                             return const Center(
@@ -112,7 +127,7 @@ class _CatalogPageState extends State<CatalogPage> {
                         ),
                       ),
 
-                      // 📦 INFO
+                      // ================= CONTENT =================
                       Expanded(
                         flex: 2,
                         child: Padding(
@@ -140,25 +155,49 @@ class _CatalogPageState extends State<CatalogPage> {
                                 ),
                               ),
 
+                              const SizedBox(height: 6),
+
+                              // 🧾 DESKRIPSI (NEW)
+                              Text(
+                                part.deskripsi ?? "Tidak ada deskripsi",
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 15,
+                                  color: Color.fromARGB(255, 238, 17, 17),
+                                ),
+                              ),
+
                               const Spacer(),
 
+                              // ================= BUTTON =================
                               SizedBox(
                                 width: double.infinity,
+                                height: 36,
                                 child: ElevatedButton.icon(
-                                  icon: const Icon(Icons.shopping_cart),
-                                  label: const Text("Tambah"),
+                                  icon: const Icon(
+                                    Icons.shopping_cart,
+                                    size: 16,
+                                  ),
+                                  label: const Text(
+                                    "Tambah",
+                                    style: TextStyle(fontSize: 12),
+                                  ),
                                   onPressed: () {
-                                    setState(() {
-                                      cart.addItem(part);
-                                    });
+                                    cart.addItem(part);
+
+                                    if (!mounted) return;
 
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
                                         content: Text(
                                           "${part.nama} ditambahkan ke cart",
                                         ),
+                                        duration: const Duration(seconds: 1),
                                       ),
                                     );
+
+                                    setState(() {});
                                   },
                                 ),
                               ),

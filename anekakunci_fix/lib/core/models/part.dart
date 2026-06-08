@@ -1,3 +1,5 @@
+import '../../core/utils/currency_format.dart';
+
 class Part {
   final int id;
   final String nama;
@@ -26,5 +28,5 @@ class Part {
     );
   }
 
-  String get hargaRupiah => "Rp $harga";
+  String get hargaRupiah => CurrencyFormat.rupiah(harga);
 }
